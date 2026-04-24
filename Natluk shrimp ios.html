@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NATLUK SHRIMP">
+<meta name="theme-color" content="#0e1420">
+<title>NATLUK SHRIMP</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; background:#080c12; color:#e2e8f0; font-family:Arial,sans-serif; font-size:14px; }
+
+#hdr {
+  position:fixed; top:0; left:0; right:0; height:52px;
+  background:#0e1420; border-bottom:1px solid #1e2d3d; z-index:100;
+  display:flex; align-items:center; padding:0 12px; gap:8px;
+}
+#hdr img { height:36px; border-radius:4px; }
+#hdr-title { font-size:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#14b8a6; }
+#hdr-chip {
+  margin-left:auto; font-family:monospace; font-size:12px; color:#14b8a6;
+  background:rgba(20,184,166,.1); border:1px solid rgba(20,184,166,.3);
+  border-radius:20px; padding:4px 12px; cursor:pointer;
+  -webkit-appearance:none; appearance:none;
+  font-family:monospace;
+}
+
+#wrap {
+  position:fixed; top:52px; bottom:56px; left:0; right:0;
+  overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px;
+}
+
+#nav {
+  position:fixed; bottom:0; left:0; right:0; height:56px;
+  background:#0e1420; border-top:1px solid #1e2d3d; z-index:100;
+  display:flex;
+}
+
+/* ALL CLICKABLE = button */
+button { cursor:pointer; -webkit-appearance:none; appearance:none; }
+
+.nbt {
+  flex:1; background:none; border:none; border-top:2px solid transparent;
+  color:#64748b; font-size:9px; font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; padding:6px 0 4px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+}
+.nbt-icon { font-size:18px; line-height:1; }
+.nbt.on { color:#14b8a6; border-top-color:#14b8a6; }
+
+.pane { display:none; }
+.pane.on { display:block; }
+
+.card { background:#111827; border:1px solid #1e2d3d; border-radius:8px; padding:14px; margin-bottom:12px; }
+.clabel { font-size:9px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#64748b; margin-bottom:13px; padding-left:10px; border-left:3px solid #14b8a6; display:block; }
+
+.seg { display:flex; gap:4px; margin-bottom:13px; }
+.sb {
+  flex:1; padding:10px 4px; background:#080c12;
+  border:1px solid #1e2d3d; border-radius:6px;
+  color:#64748b; font-size:12px; font-weight:700;
+  text-align:center;
+}
+.sb.on { background:#14b8a6; color:#000; border-color:#14b8a6; }
+
+.flabel { font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:#64748b; margin-bottom:6px; display:block; }
+.iw { position:relative; margin-bottom:4px; }
+
+input[type=number], select {
+  width:100%; background:#080c12; border:1px solid #263348;
+  border-radius:6px; color:#e2e8f0; font-family:monospace;
+  font-size:22px; padding:11px 52px 11px 13px;
+  -webkit-appearance:none; appearance:none; outline:none;
+  display:block;
+}
+input[type=number]:focus, select:focus { border-color:#14b8a6; outline:none; }
+.iu { position:absolute; right:13px; top:50%; margin-top:-8px; font-size:11px; color:#64748b; pointer-events:none; }
+
+.rg { display:flex; gap:7px; margin-bottom:7px; }
+.rc {
+  flex:1; background:#080c12; border:1px solid #1e2d3d;
+  border-radius:6px; padding:10px 12px; min-width:0;
+}
+.rc.t { border-color:rgba(20,184,166,.5); }
+.rc.s { border-color:rgba(56,189,248,.5); }
+.rl { font-size:9px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:#64748b; margin-bottom:4px; }
+.rv-big-t { font-family:monospace; font-size:26px; color:#14b8a6; line-height:1.1; word-break:break-all; }
+.rv-big-s { font-family:monospace; font-size:26px; color:#38bdf8; line-height:1.1; word-break:break-all; }
+.rv-med { font-family:monospace; font-size:18px; color:#e2e8f0; line-height:1.2; }
+.rsub { font-size:10px; color:#64748b; margin-top:3px; }
+
+.ybig { font-family:monospace; font-size:58px; color:#14b8a6; text-align:center; padding:16px 0 4px; line-height:1; }
+.ysub { text-align:center; font-size:11px; color:#64748b; letter-spacing:.1em; text-transform:uppercase; margin-bottom:20px; }
+
+input[type=range] {
+  width:100%; -webkit-appearance:none; appearance:none;
+  height:5px; background:#1e2d3d; border-radius:3px; outline:none; display:block;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:28px; height:28px;
+  border-radius:50%; background:#14b8a6; cursor:pointer; border:3px solid #080c12;
+}
+.rlbls { display:flex; justify-content:space-between; font-family:monospace; font-size:10px; color:#64748b; margin:5px 0 16px; }
+
+.pgrid { display:flex; flex-wrap:wrap; gap:7px; margin-top:4px; }
+.pb {
+  flex:1 1 calc(33% - 5px); padding:10px 4px; background:#080c12;
+  border:1px solid #263348; border-radius:6px; text-align:center; min-width:80px;
+}
+.pb.on { border-color:#14b8a6; background:rgba(20,184,166,.1); }
+.pb-p { font-family:monospace; font-size:16px; color:#e2e8f0; }
+.pb-n { font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#64748b; margin-top:2px; }
+
+.div { font-size:9px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#64748b; text-align:center; margin:14px 0 11px; border-top:1px solid #1e2d3d; padding-top:14px; }
+
+.vagrid { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:9px; }
+.vacard { flex:1 1 calc(50% - 4px); background:#080c12; border:1px solid #1e2d3d; border-radius:6px; padding:10px 12px; }
+.vacard.full { flex:1 1 100%; }
+.vaname { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#64748b; margin-bottom:4px; }
+.van-g { font-family:monospace; font-size:15px; color:#14b8a6; }
+.van-b { font-family:monospace; font-size:15px; color:#38bdf8; }
+.valbl { font-size:10px; color:#64748b; }
+
+.srow { background:#080c12; border:1px solid #1e2d3d; border-radius:6px; padding:10px 13px; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; }
+.srk { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#64748b; }
+.srv { font-family:monospace; font-size:13px; color:#e2e8f0; text-align:right; }
+
+.empty { text-align:center; padding:32px 0; font-size:12px; color:#64748b; }
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <img src="data:image/jpeg;base64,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" alt="Natluk">
+  <span id="hdr-title">NATLUK SHRIMP</span>
+  <button id="hdr-chip" onclick="showTab('yield')">66.5%</button>
+</div>
+
+<div id="wrap">
+
+  <!-- GRAMOS -->
+  <div class="pane on" id="pane-grams">
+    <div class="card">
+      <span class="clabel">Busqueda por Gramos</span>
+      <div class="seg">
+        <button class="sb on" id="gm-hoso" onclick="setGM('HOSO')">HOSO</button>
+        <button class="sb" id="gm-hlso" onclick="setGM('HLSO')">HLSO</button>
+      </div>
+      <span class="flabel" id="g-lbl">Peso HOSO</span>
+      <div class="iw">
+        <input type="number" id="g-in" inputmode="decimal" placeholder="0.00" step="0.01" oninput="cG()" onchange="cG()">
+        <span class="iu">gr</span>
+      </div>
+    </div>
+    <div id="g-out"><div class="empty">Ingrese un peso en gramos</div></div>
+  </div>
+
+  <!-- CUENTA -->
+  <div class="pane" id="pane-count">
+    <div class="card">
+      <span class="clabel">Busqueda por Cuenta</span>
+      <div class="seg">
+        <button class="sb on" id="cm-hoso" onclick="setCM('HOSO')">HOSO und/kg</button>
+        <button class="sb" id="cm-hlso" onclick="setCM('HLSO')">HLSO und/lb</button>
+      </div>
+      <span class="flabel" id="c-lbl">Cuenta HOSO (und/kg)</span>
+      <div class="iw">
+        <input type="number" id="c-in" inputmode="decimal" placeholder="0.0" step="0.1" oninput="cC()" onchange="cC()">
+        <span class="iu" id="c-unit">und/kg</span>
+      </div>
+    </div>
+    <div id="c-out"><div class="empty">Ingrese una cuenta</div></div>
+  </div>
+
+  <!-- TALLA -->
+  <div class="pane" id="pane-size">
+    <div class="card">
+      <span class="clabel">Busqueda por Talla</span>
+      <div class="seg">
+        <button class="sb on" id="sm-hoso" onclick="setSM('HOSO')">HOSO</button>
+        <button class="sb" id="sm-hlso" onclick="setSM('HLSO')">HLSO</button>
+      </div>
+      <span class="flabel" id="s-lbl">Talla HOSO</span>
+      <div class="iw">
+        <select id="s-sel" onchange="cS()">
+          <option value="">Seleccionar talla...</option>
+        </select>
+      </div>
+    </div>
+    <div id="s-out"><div class="empty">Seleccione una talla</div></div>
+  </div>
+
+  <!-- YIELD -->
+  <div class="pane" id="pane-yield">
+    <div class="card">
+      <span class="clabel">Rendimiento Global HLSO / HOSO</span>
+      <div class="ybig" id="y-big">66.5%</div>
+      <div class="ysub">Estandar industria</div>
+      <input type="range" id="y-sl" min="50" max="80" step="0.1" value="66.5" oninput="setY(this.value)" onchange="setY(this.value)">
+      <div class="rlbls"><span>50%</span><span>80%</span></div>
+      <div class="div">Presets</div>
+      <div class="pgrid">
+        <button class="pb" onclick="setY(63.0)"><div class="pb-p">63.0%</div><div class="pb-n">Minimo</div></button>
+        <button class="pb" onclick="setY(65.5)"><div class="pb-p">65.5%</div><div class="pb-n">Referencia</div></button>
+        <button class="pb on" onclick="setY(66.5)"><div class="pb-p">66.5%</div><div class="pb-n">Industria</div></button>
+        <button class="pb" onclick="setY(68.0)"><div class="pb-p">68.0%</div><div class="pb-n">Premium</div></button>
+        <button class="pb" onclick="setY(70.0)"><div class="pb-p">70.0%</div><div class="pb-n">Alto</div></button>
+        <button class="pb" onclick="setY(75.0)"><div class="pb-p">75.0%</div><div class="pb-n">Maximo</div></button>
+      </div>
+    </div>
+    <div class="card">
+      <span class="clabel">Rendimientos V.A. por Producto</span>
+      <div class="vagrid">
+        <div class="vacard"><div class="vaname">PYDTON</div><span class="van-g">85%</span> <span class="valbl">Sin Q</span> &nbsp; <span class="van-b">95%</span> <span class="valbl">Con Q</span></div>
+        <div class="vacard"><div class="vaname">PYDTOFF</div><span class="van-g">82%</span> <span class="valbl">Sin Q</span> &nbsp; <span class="van-b">92%</span> <span class="valbl">Con Q</span></div>
+        <div class="vacard"><div class="vaname">PUD</div><span class="van-g">92%</span> <span class="valbl">Sin Q</span> &nbsp; <span class="van-b">100%</span> <span class="valbl">Con Q</span></div>
+        <div class="vacard"><div class="vaname">PTO</div><span class="van-g">95%</span> <span class="valbl">Sin Q</span> &nbsp; <span class="van-b">100%</span> <span class="valbl">Con Q</span></div>
+        <div class="vacard full"><div class="vaname">HLSO</div><span class="van-g">100%</span> <span class="valbl">Sin Q</span> &nbsp; <span class="van-b">102%</span> <span class="valbl">Con Q</span></div>
+      </div>
+      <div class="div">Calculadora Cuenta V.A.</div>
+      <span class="flabel">Cuenta HLSO base (und/lb)</span>
+      <div class="iw">
+        <input type="number" id="va-in" inputmode="decimal" placeholder="0.0" step="0.1" oninput="cVA()" onchange="cVA()">
+        <span class="iu">und/lb</span>
+      </div>
+      <div id="va-out"></div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<div id="nav">
+  <button class="nbt on" id="nb-grams" onclick="showTab('grams')">
+    <span class="nbt-icon">&#9675;</span><span>Gramos</span>
+  </button>
+  <button class="nbt" id="nb-count" onclick="showTab('count')">
+    <span class="nbt-icon">&#8801;</span><span>Cuenta</span>
+  </button>
+  <button class="nbt" id="nb-size" onclick="showTab('size')">
+    <span class="nbt-icon">&#9776;</span><span>Talla</span>
+  </button>
+  <button class="nbt" id="nb-yield" onclick="showTab('yield')">
+    <span class="nbt-icon">&#9711;</span><span>Yield</span>
+  </button>
+</div>
+
+<script>
+var YIELD = 66.5;
+var gMode = 'HOSO';
+var cMode = 'HOSO';
+var sMode = 'HOSO';
+
+var HOSO_SZ = [
+  {l:'0/5',hi:5},{l:'0/10',hi:10},{l:'10/15',hi:15},{l:'10/20',hi:20},
+  {l:'20/30',hi:30},{l:'30/40',hi:40},{l:'40/50',hi:50},{l:'50/60',hi:60},
+  {l:'60/70',hi:70},{l:'70/80',hi:80},{l:'80/90',hi:90},{l:'90/110',hi:110},
+  {l:'110/130',hi:130},{l:'130/150',hi:150},{l:'150/200',hi:200},
+  {l:'200/300',hi:300},{l:'300/500',hi:500},{l:'JUVENIL',hi:750},{l:'LARVA',hi:9999}
+];
+var HLSO_SZ = [
+  {l:'U/6',hi:6},{l:'U/7',hi:7},{l:'U/8',hi:8},{l:'U/10',hi:10},
+  {l:'U/12',hi:12},{l:'U/15',hi:15},{l:'16/20',hi:20},{l:'21/25',hi:25},
+  {l:'26/30',hi:30},{l:'31/35',hi:35},{l:'36/40',hi:40},{l:'41/50',hi:50},
+  {l:'51/60',hi:60},{l:'61/70',hi:70},{l:'71/90',hi:90},{l:'91/110',hi:110},
+  {l:'110/130',hi:130},{l:'130/150',hi:150},{l:'150/200',hi:200},
+  {l:'200/300',hi:300},{l:'300/500',hi:500},{l:'LARVA',hi:9999}
+];
+var VA = [
+  {n:'PYDTON',s:0.85,c:0.95},{n:'PYDTOFF',s:0.82,c:0.92},
+  {n:'PUD',s:0.92,c:1.00},{n:'PTO',s:0.95,c:1.00},{n:'HLSO',s:1.00,c:1.02}
+];
+
+function r2(x) { return Math.round(x * 100) / 100; }
+
+function hLbl(cnt) {
+  for (var i = 0; i < HOSO_SZ.length; i++) {
+    if (cnt <= HOSO_SZ[i].hi) return HOSO_SZ[i].l;
+  }
+  return 'LARVA';
+}
+function lLbl(cnt) {
+  for (var i = 0; i < HLSO_SZ.length; i++) {
+    if (cnt <= HLSO_SZ[i].hi) return HLSO_SZ[i].l;
+  }
+  return 'LARVA';
+}
+
+function calc(gr) {
+  var y = YIELD / 100;
+  var grH = r2(gr * y);
+  var cK = r2(1000 / gr);
+  var cL = r2(454 / grH);
+  return {grO:gr, grH:grH, cK:cK, cL:cL, szH:hLbl(cK), szL:lLbl(cL)};
+}
+
+function resHTML(d) {
+  var h = '<div class="card">';
+  h += '<span class="clabel">Tallas Comerciales</span>';
+  h += '<div class="rg">';
+  h += '<div class="rc t"><div class="rl">Talla HOSO</div><div class="rv-big-t">' + d.szH + '</div><div class="rsub">' + d.cK + ' und/kg</div></div>';
+  h += '<div class="rc s"><div class="rl">Talla HLSO</div><div class="rv-big-s">' + d.szL + '</div><div class="rsub">' + d.cL + ' und/lb</div></div>';
+  h += '</div></div>';
+  h += '<div class="card">';
+  h += '<span class="clabel">Pesos y Cuentas</span>';
+  h += '<div class="rg">';
+  h += '<div class="rc"><div class="rl">Peso HOSO</div><div class="rv-med">' + d.grO.toFixed(2) + '</div><div class="rsub">gramos</div></div>';
+  h += '<div class="rc"><div class="rl">Peso HLSO</div><div class="rv-med">' + d.grH.toFixed(2) + '</div><div class="rsub">gr - ' + YIELD.toFixed(1) + '%</div></div>';
+  h += '</div><div class="rg">';
+  h += '<div class="rc"><div class="rl">Cuenta / kg</div><div class="rv-med">' + d.cK.toFixed(2) + '</div><div class="rsub">und/kg HOSO</div></div>';
+  h += '<div class="rc"><div class="rl">Cuenta / lb</div><div class="rv-med">' + d.cL.toFixed(2) + '</div><div class="rsub">und/lb HLSO</div></div>';
+  h += '</div></div>';
+  return h;
+}
+
+function setGM(m) {
+  gMode = m;
+  document.getElementById('gm-hoso').className = (m === 'HOSO') ? 'sb on' : 'sb';
+  document.getElementById('gm-hlso').className = (m === 'HLSO') ? 'sb on' : 'sb';
+  document.getElementById('g-lbl').textContent = 'Peso ' + m;
+  document.getElementById('g-in').value = '';
+  document.getElementById('g-out').innerHTML = '<div class="empty">Ingrese un peso en gramos</div>';
+}
+
+function cG() {
+  var v = parseFloat(document.getElementById('g-in').value);
+  var el = document.getElementById('g-out');
+  if (!v || v <= 0) { el.innerHTML = ''; return; }
+  var gr = (gMode === 'HOSO') ? v : r2(v / (YIELD / 100));
+  el.innerHTML = resHTML(calc(gr));
+}
+
+function setCM(m) {
+  cMode = m;
+  document.getElementById('cm-hoso').className = (m === 'HOSO') ? 'sb on' : 'sb';
+  document.getElementById('cm-hlso').className = (m === 'HLSO') ? 'sb on' : 'sb';
+  document.getElementById('c-lbl').textContent = (m === 'HOSO') ? 'Cuenta HOSO (und/kg)' : 'Cuenta HLSO (und/lb)';
+  document.getElementById('c-unit').textContent = (m === 'HOSO') ? 'und/kg' : 'und/lb';
+  document.getElementById('c-in').value = '';
+  document.getElementById('c-out').innerHTML = '';
+}
+
+function cC() {
+  var v = parseFloat(document.getElementById('c-in').value);
+  var el = document.getElementById('c-out');
+  if (!v || v <= 0) { el.innerHTML = ''; return; }
+  var gr = (cMode === 'HOSO') ? r2(1000 / v) : r2((454 / v) / (YIELD / 100));
+  el.innerHTML = resHTML(calc(gr));
+}
+
+function setSM(m) {
+  sMode = m;
+  document.getElementById('sm-hoso').className = (m === 'HOSO') ? 'sb on' : 'sb';
+  document.getElementById('sm-hlso').className = (m === 'HLSO') ? 'sb on' : 'sb';
+  document.getElementById('s-lbl').textContent = 'Talla ' + m;
+  document.getElementById('s-out').innerHTML = '';
+  buildDrop();
+}
+
+function buildDrop() {
+  var sizes = (sMode === 'HOSO') ? HOSO_SZ : HLSO_SZ;
+  var html = '<option value="">Seleccionar talla...</option>';
+  for (var i = 0; i < sizes.length; i++) {
+    html += '<option value="' + sizes[i].l + '">' + sizes[i].l + '</option>';
+  }
+  document.getElementById('s-sel').innerHTML = html;
+}
+
+function cS() {
+  var lbl = document.getElementById('s-sel').value;
+  var el = document.getElementById('s-out');
+  if (!lbl) { el.innerHTML = ''; return; }
+  var y = YIELD / 100;
+  var sizes = (sMode === 'HOSO') ? HOSO_SZ : HLSO_SZ;
+  var sz = null;
+  for (var i = 0; i < sizes.length; i++) {
+    if (sizes[i].l === lbl) { sz = sizes[i]; break; }
+  }
+  if (!sz) return;
+
+  var prevHi = 0;
+  for (var j = 0; j < sizes.length; j++) {
+    if (sizes[j].l === lbl) {
+      prevHi = (j === 0) ? 0 : sizes[j-1].hi;
+      break;
+    }
+  }
+  var lo = prevHi;
+  var hi = (sz.hi === 9999) ? 999 : sz.hi;
+  var mid = (lo === 0 ? 0.5 : lo) + (hi - (lo === 0 ? 0.5 : lo)) / 2;
+
+  var d, html;
+
+  if (sMode === 'HOSO') {
+    d = calc(r2(1000 / mid));
+    var grBig = (lo === 0) ? '--' : r2(1000 / lo) + ' gr';
+    var grSml = (sz.hi === 9999) ? '--' : r2(1000 / hi) + ' gr';
+    var hBig  = (lo === 0) ? '--' : r2(r2(1000/lo) * y) + ' gr';
+    var hSml  = (sz.hi === 9999) ? '--' : r2(r2(1000/hi) * y) + ' gr';
+    html  = '<div class="card"><span class="clabel">Talla HOSO: ' + lbl + '</span>';
+    html += '<div class="rg">';
+    html += '<div class="rc t"><div class="rl">Talla HOSO</div><div class="rv-big-t">' + lbl + '</div></div>';
+    html += '<div class="rc s"><div class="rl">Equiv. HLSO</div><div class="rv-big-s">' + d.szL + '</div><div class="rsub">' + d.cL.toFixed(2) + ' und/lb</div></div>';
+    html += '</div></div>';
+    html += '<div class="card"><span class="clabel">Rangos</span>';
+    html += '<div class="srow"><span class="srk">Cuenta/kg</span><span class="srv">' + lo + ' - ' + (sz.hi===9999?'+750':hi) + ' und/kg</span></div>';
+    html += '<div class="srow"><span class="srk">HOSO minimo</span><span class="srv">' + grSml + '</span></div>';
+    html += '<div class="srow"><span class="srk">HOSO maximo</span><span class="srv">' + grBig + '</span></div>';
+    html += '<div class="srow"><span class="srk">HLSO minimo</span><span class="srv">' + hSml + '</span></div>';
+    html += '<div class="srow"><span class="srk">HLSO maximo</span><span class="srv">' + hBig + '</span></div>';
+    html += '<div class="srow"><span class="srk">Punto medio HOSO</span><span class="srv">' + d.grO + ' gr / ' + d.cK + ' und/kg</span></div>';
+    html += '<div class="srow"><span class="srk">Punto medio HLSO</span><span class="srv">' + d.grH + ' gr / ' + d.cL + ' und/lb</span></div>';
+    html += '</div>';
+  } else {
+    var grHmid = r2(454 / mid);
+    var grOmid = r2(grHmid / y);
+    d = calc(grOmid);
+    var lBig = (lo === 0) ? '--' : r2(454 / lo) + ' gr';
+    var lSml = (sz.hi === 9999) ? '--' : r2(454 / hi) + ' gr';
+    var oBig = (lo === 0) ? '--' : r2(r2(454/lo) / y) + ' gr';
+    var oSml = (sz.hi === 9999) ? '--' : r2(r2(454/hi) / y) + ' gr';
+    html  = '<div class="card"><span class="clabel">Talla HLSO: ' + lbl + '</span>';
+    html += '<div class="rg">';
+    html += '<div class="rc s"><div class="rl">Talla HLSO</div><div class="rv-big-s">' + lbl + '</div></div>';
+    html += '<div class="rc t"><div class="rl">Equiv. HOSO</div><div class="rv-big-t">' + d.szH + '</div><div class="rsub">' + d.cK.toFixed(2) + ' und/kg</div></div>';
+    html += '</div></div>';
+    html += '<div class="card"><span class="clabel">Rangos</span>';
+    html += '<div class="srow"><span class="srk">Cuenta/lb</span><span class="srv">' + lo + ' - ' + (sz.hi===9999?'+500':hi) + ' und/lb</span></div>';
+    html += '<div class="srow"><span class="srk">HLSO minimo</span><span class="srv">' + lSml + '</span></div>';
+    html += '<div class="srow"><span class="srk">HLSO maximo</span><span class="srv">' + lBig + '</span></div>';
+    html += '<div class="srow"><span class="srk">HOSO minimo</span><span class="srv">' + oSml + '</span></div>';
+    html += '<div class="srow"><span class="srk">HOSO maximo</span><span class="srv">' + oBig + '</span></div>';
+    html += '<div class="srow"><span class="srk">Punto medio HLSO</span><span class="srv">' + grHmid + ' gr / ' + mid.toFixed(1) + ' und/lb</span></div>';
+    html += '<div class="srow"><span class="srk">Punto medio HOSO</span><span class="srv">' + grOmid + ' gr / ' + d.cK + ' und/kg</span></div>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function setY(v) {
+  YIELD = Math.round(parseFloat(v) * 10) / 10;
+  document.getElementById('y-sl').value = YIELD;
+  document.getElementById('y-big').textContent = YIELD.toFixed(1) + '%';
+  document.getElementById('hdr-chip').textContent = YIELD.toFixed(1) + '%';
+  var pbs = document.querySelectorAll('.pb');
+  for (var i = 0; i < pbs.length; i++) {
+    var p = parseFloat(pbs[i].querySelector('.pb-p').textContent);
+    pbs[i].className = (Math.abs(p - YIELD) < 0.05) ? 'pb on' : 'pb';
+  }
+  cG(); cC(); cS(); cVA();
+}
+
+function cVA() {
+  var v = parseFloat(document.getElementById('va-in').value);
+  var el = document.getElementById('va-out');
+  if (!v || v <= 0) { el.innerHTML = ''; return; }
+  var html = '<div class="card">';
+  for (var i = 0; i < VA.length; i++) {
+    html += '<div class="srow">';
+    html += '<span class="srk">' + VA[i].n + '</span>';
+    html += '<span class="srv"><span style="color:#14b8a6">' + r2(v/VA[i].s).toFixed(2) + '</span> sin &nbsp; <span style="color:#38bdf8">' + r2(v/VA[i].c).toFixed(2) + '</span> con</span>';
+    html += '</div>';
+  }
+  html += '<div style="padding-top:8px;font-size:10px;color:#64748b">und/lb - base ' + v.toFixed(1) + ' und/lb HLSO</div>';
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function showTab(name) {
+  var tabs = ['grams','count','size','yield'];
+  for (var i = 0; i < tabs.length; i++) {
+    document.getElementById('pane-' + tabs[i]).className = (tabs[i] === name) ? 'pane on' : 'pane';
+    document.getElementById('nb-' + tabs[i]).className = (tabs[i] === name) ? 'nbt on' : 'nbt';
+  }
+  document.getElementById('wrap').scrollTop = 0;
+}
+
+buildDrop();
+setY(66.5);
+</script>
+</body>
+</html>
